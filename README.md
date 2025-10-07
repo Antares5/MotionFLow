@@ -8,6 +8,8 @@
     Bingsong Bai&emsp;
     Keqin Tang&emsp;
     Wenxin Fu&emsp;
+</div>
+<div>
     Yingming Gao&emsp;
     Ya Li<sup>+</sup>
 </div>
@@ -20,16 +22,16 @@
 
 <table>
 <tr>
-    <td align='center' width='24%'>TODO</td>
-    <td align='center' width='24%'>TODO</td>
-    <td align='center' width='24%'>TODO</td>
-    <td align='center' width='24%'>TODO</td>
+    <td align='center' width='24%'>the man throws out a ball angrily.</td>
+    <td align='center' width='24%'>a person is walking happily forward.</td>
+    <td align='center' width='24%'>a person jogs clockwise in a circle.</td>
+    <td align='center' width='24%'>a person spins quickly and takes off running.</td>
 </tr>
 <tr>
-    <td><img src="figures/gallery/TODO" width="100%"/></td>
-    <td><img src="figures/gallery/TODO" width="100%"/></td>
-    <td><img src="figures/gallery/TODO" width="100%"/></td>
-    <td><img src="figures/gallery/TODO" width="100%"/></td>
+    <td><img src="gallery/gen_00.gif" width="100%"/></td>
+    <td><img src="gallery/gen_01.gif" width="100%"/></td>
+    <td><img src="gallery/gen_02.gif" width="100%"/></td>
+    <td><img src="gallery/gen_03.gif" width="100%"/></td>
 </tr>
 </table>
 
@@ -50,6 +52,14 @@ This repository contains the official implementation of _MotionFlow: Text-Driven
 [18/9/2025] Paper submitted to ICASSP 2026.
 
 ## Text-driven Motion Generation
+
+<!-- TOC -->
+
+- [Installation](#installation)
+- [Train](#train)
+- [Evaluation](#evaluation)
+
+<!-- TOC -->
 
 ### Installation
 
@@ -101,7 +111,7 @@ d. Install other requirements
 pip install -r requirements.txt
 ```
 
-## Data Preparation
+#### Data Preparation
 
 a. Download datasets
 
@@ -119,7 +129,90 @@ The pretrained weights for our proposed MotionFlow can be downloaded from [here]
 Download the above resources and arrange them in the following file structure:
 
 ```text
+MotionFlow
+├── checkpoints
+│   ├── emot2m
+│   │   └── emot2m_motionflow
+│   │       ├── meta
+│   │       │   ├── mean.npy
+│   │       │   └── std.npy
+│   │       ├── model
+│   │       │   └── latest.tar
+│   │       └── opt.txt
+│   └── t2m
+│       └── t2m_motionflow
+│           ├── meta
+│           │   ├── mean.npy
+│           │   └── std.npy
+│           ├── model
+│           │   └── latest.tar
+│           └── opt.txt
+└── data
+    ├── glove
+    │   ├── our_vab_data.npy
+    │   ├── our_vab_idx.pkl
+    │   └── out_vab_words.pkl
+    ├── pretrained_models
+    │   ├── kit
+    │   │   └── text_mot_match
+    │   │       └── model
+    │   │           └── finest.tar
+    │   └── t2m
+    │   │   ├── text_mot_match
+    │   │   │   └── model
+    │   │   │       └── finest.tar
+    │   │   └── length_est_bigru
+    │   │       └── model
+    │   │           └── finest.tar
+    ├── HumanML3D
+    │   ├── new_joint_vecs
+    │   │   └── ...
+    │   ├── new_joints
+    │   │   └── ...
+    │   ├── texts
+    │   │   └── ...
+    │   ├── Mean.npy
+    │   ├── Std.npy
+    │   ├── test.txt
+    │   ├── train_val.txt
+    │   ├── train.txt
+    │   └── val.txt
+    └── EmoT2M
+        ├── new_joint_vecs
+        │   └── ...
+        ├── texts
+        │   └── ...
+        ├── Mean.npy
+        ├── Std.npy
+        ├── test.txt
+        ├── train_val.txt
+        ├── train.txt
+        └── val.txt
+```
 
+### Train
+
+You can run the training code like:
+```shell
+PYTHONPATH="$(dirname $0)/..":$PYTHONPATH \
+    python -u tools/train.py \
+        --name t2m_motionflow \
+        --batch_size 128 \
+        --times 25 \
+        --num_epochs 100 \
+        --dataset_name t2m \
+        --is_vec True \
+        --num_layers 8 \
+        --loss_type l1 \
+        --mask_type src \
+         --lr_ratio 0.5 \
+        --gpu_id 1
+```
+
+### Evaluation
+
+```shell
+python -u tools/evaluation.py checkpoints/t2m/t2m_motionflow/opt.txt GPU_ID
 ```
 
 ## Citation
